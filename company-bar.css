@@ -1,0 +1,27 @@
+/* The slim ArtificialHumanFactory strip at the top of each app's page.
+   Self-contained, so it looks the same whatever stylesheet the app page uses. */
+.ahf-bar {
+  background: #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+}
+.ahf-bar-inner {
+  height: 32px;
+  padding: 0 24px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+.ahf-bar a {
+  color: #4b5563;
+  font-weight: 500;
+  text-decoration: none;
+}
+.ahf-bar a:hover {
+  color: #1a1a2e;
+  text-decoration: underline;
+}

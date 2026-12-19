@@ -50,6 +50,10 @@ header.site nav a {
 }
 header.site nav a:hover { color: var(--ink); }
 
+/* An app's own bar stays pinned while its page scrolls, like MindfulTime's. */
+header.app-bar { position: sticky; top: 0; z-index: 10; }
+header.app-bar ~ main section { scroll-margin-top: 72px; }
+
 .hero { padding: 64px 0 32px; }
 .hero h1 {
   font-size: clamp(32px, 6vw, 44px);
