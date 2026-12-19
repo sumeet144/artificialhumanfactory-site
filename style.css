@@ -53,6 +53,19 @@ header.site nav a:hover { color: var(--ink); }
 /* An app's own bar stays pinned while its page scrolls, like MindfulTime's. */
 header.app-bar { position: sticky; top: 0; z-index: 10; }
 header.app-bar ~ main section { scroll-margin-top: 72px; }
+/* Full width, logo at the left edge and links at the right, like MindfulTime's bar. */
+header.app-bar .app-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 24px;
+}
+header.app-bar .app-logo { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+header.app-bar .app-logo img { border-radius: 8px; }
+@media (max-width: 600px) {
+  header.app-bar nav { display: none; }
+}
 
 .hero { padding: 64px 0 32px; }
 .hero h1 {
