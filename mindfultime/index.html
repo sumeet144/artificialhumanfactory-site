@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindfulTime — Your Digital Wellbeing Assistant</title>
+<link rel="canonical" href="https://artificialhumanfactory.com/mindfultime/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #456AF7;
+      --secondary: #8C59F5;
+      --accent:    #38CF9E;
+      --warning:   #FFB547;
+      --bg:        #F7F7FC;
+      --card:      #ffffff;
+      --text:      #1a1a2e;
+      --muted:     #6b7280;
+      --radius:    14px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 18px; color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo .icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 14px; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 80px 24px 100px;
+      text-align: center;
+      background: linear-gradient(160deg, #eef2ff 0%, #f0fdf4 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      pointer-events: none;   /* decorative overlay must not intercept clicks (e.g. the App Store badge) */
+      background: radial-gradient(ellipse at 20% 50%, rgba(69,106,247,.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(140,89,245,.07) 0%, transparent 60%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(69,106,247,.1); color: var(--primary);
+      font-size: 12px; font-weight: 600; letter-spacing: .05em;
+      padding: 6px 14px; border-radius: 100px; margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+    /* Keep "iOS" in correct Apple casing despite the badge's uppercase transform */
+    .hero-badge .ios { text-transform: none; }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 60px);
+      font-weight: 800; line-height: 1.1;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+    .hero p {
+      font-size: clamp(16px, 2.5vw, 20px); color: var(--muted);
+      max-width: 560px; margin: 0 auto 36px;
+    }
+    /* Official Apple "Download on the App Store" badge (unaltered artwork) */
+    .app-store-badge { display: inline-block; transition: transform .2s, filter .2s; }
+    .app-store-badge img { display: block; height: 56px; width: auto; }
+    .app-store-badge:hover { transform: translateY(-2px); filter: drop-shadow(0 8px 20px rgba(0,0,0,.22)); }
+    .store-badges { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px 20px; }
+    /* Official Google Play badge (unaltered artwork). The PNG has built-in
+       transparent padding, so it's drawn taller and the padding is pulled in
+       with negative margins to match the App Store badge's 56px height. */
+    .google-play-badge img { height: 83px; margin: -13.5px -13px; }
+    .google-play-badge:hover { filter: drop-shadow(0 8px 20px rgba(0,0,0,.22)); }
+    .store { display: flex; flex-direction: column; align-items: center; }
+    .hero .hero-sub {
+      margin: 10px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap;
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 80px 24px; }
+    .section-label {
+      font-size: 12px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(26px, 4vw, 38px); font-weight: 800;
+      margin-bottom: 16px; line-height: 1.2;
+    }
+    .section-subtitle {
+      font-size: 17px; color: var(--muted); max-width: 520px; margin-bottom: 48px;
+    }
+    .centered { text-align: center; }
+    .centered .section-subtitle { margin-left: auto; margin-right: auto; }
+    .max-w { max-width: 1100px; margin: 0 auto; }
+
+    /* ── FEATURES GRID ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05);
+      border: 1px solid rgba(0,0,0,.04);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p  { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    .how-bg { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: white; }
+    .how-bg .section-label { color: #a5b4fc; }
+    .how-bg .section-title { color: white; }
+    .how-bg .section-subtitle { color: rgba(255,255,255,.65); }
+    .steps { display: flex; flex-direction: column; gap: 24px; max-width: 640px; margin: 0 auto; }
+    .step {
+      display: flex; gap: 20px; align-items: flex-start;
+      background: rgba(255,255,255,.06); border-radius: var(--radius);
+      padding: 24px; border: 1px solid rgba(255,255,255,.08);
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: white;
+    }
+    .step h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: white; }
+    .step p  { font-size: 14px; color: rgba(255,255,255,.6); }
+
+    /* ── PRIVACY POLICY ── */
+    #privacy { background: white; }
+    .privacy-content {
+      max-width: 760px; margin: 0 auto;
+    }
+    .privacy-content h2 {
+      font-size: 28px; font-weight: 800; margin-bottom: 8px;
+    }
+    .privacy-content .updated {
+      font-size: 13px; color: var(--muted); margin-bottom: 36px;
+    }
+    .privacy-content h3 {
+      font-size: 18px; font-weight: 700;
+      margin: 32px 0 10px;
+      color: var(--primary);
+    }
+    .privacy-content p, .privacy-content li {
+      font-size: 15px; color: #374151; line-height: 1.75;
+    }
+    .privacy-content ul {
+      padding-left: 20px; margin: 8px 0 16px;
+    }
+    .privacy-content li { margin-bottom: 6px; }
+
+    /* ── COMPARISON ── */
+    #why { background: var(--card); }
+    .compare-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .compare {
+      width: 100%; min-width: 480px;
+      border-collapse: separate; border-spacing: 0;
+      background: var(--card); border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05); border: 1px solid rgba(0,0,0,.04);
+    }
+    .compare th, .compare td {
+      padding: 16px 18px; text-align: left; font-size: 14px;
+      vertical-align: top; border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+    .compare tr:last-child th, .compare tr:last-child td { border-bottom: none; }
+    .compare thead th { font-size: 13px; font-weight: 700; }
+    .compare thead .col-mt {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+    }
+    .compare thead .col-ios { color: var(--muted); }
+    .compare .row-label { font-weight: 600; color: var(--text); width: 34%; }
+    .compare .cell-mt { background: rgba(69,106,247,.05); color: var(--text); font-weight: 500; }
+    .compare .cell-ios { color: var(--muted); }
+
+    /* ── FAQ ── */
+    #faq { background: var(--card); }
+    .faq-list { max-width: 760px; margin: 0 auto; }
+    .faq-item {
+      background: var(--bg); border: 1px solid rgba(0,0,0,.06);
+      border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
+    }
+    .faq-item summary {
+      cursor: pointer; list-style: none;
+      padding: 20px 24px; font-size: 16px; font-weight: 600; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+"; color: var(--primary); font-size: 24px; font-weight: 400;
+      line-height: 1; flex-shrink: 0; transition: transform .2s;
+    }
+    .faq-item[open] summary::after { transform: rotate(45deg); }
+    .faq-item .faq-body {
+      padding: 0 24px 20px; font-size: 15px; color: var(--muted); line-height: 1.7;
+    }
+
+    /* ── SCREENSHOTS ── */
+    #screenshots { background: var(--card); }
+    .shots {
+      display: flex; gap: 20px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      padding: 8px 24px 24px; margin: 32px auto 0; max-width: 1100px;
+      scrollbar-width: none;
+    }
+    .shots::-webkit-scrollbar { display: none; }
+    .shots img {
+      flex: 0 0 auto; width: 260px; height: auto;
+      border-radius: 28px; scroll-snap-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,.14);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--text); color: rgba(255,255,255,.5);
+      text-align: center; padding: 32px 24px;
+      font-size: 13px;
+    }
+    footer a { color: rgba(255,255,255,.7); text-decoration: none; }
+    footer a:hover { color: white; }
+    footer .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero { padding: 60px 20px 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="icon">🕐</div>
+    MindfulTime
+  </a>
+  <ul class="nav-links">
+    <li><a href="#screenshots">Screenshots</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#why">Why MindfulTime</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#support">Support</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">Digital Wellbeing for <span class="ios">iOS</span> &amp; Android</div>
+  <h1>Be Intentional<br>With Your Screen Time</h1>
+  <p>MindfulTime helps you understand your phone habits, set meaningful goals, and reclaim your focus — all without leaving your device.</p>
+  <div class="store-badges">
+    <div class="store">
+      <a class="app-store-badge" href="https://apps.apple.com/app/mindfultime-focus-goals/id6760975840" target="_blank" rel="noopener" aria-label="Download MindfulTime on the App Store">
+        <img src="assets/app-store-badge.svg" alt="Download on the App Store" width="168" height="56" />
+      </a>
+      <p class="hero-sub">iOS 16.0 or later</p>
+    </div>
+    <div class="store">
+      <a class="app-store-badge google-play-badge" href="https://play.google.com/store/apps/details?id=com.artificialhumanfactory.mindfultime" target="_blank" rel="noopener" aria-label="Get MindfulTime on Google Play">
+        <img src="assets/google-play-badge.png" alt="Get it on Google Play" width="215" height="83" />
+      </a>
+      <p class="hero-sub">Android 8.0 or later</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENSHOTS -->
+<section id="screenshots" class="centered">
+  <div class="max-w">
+    <p class="section-label">See It In Action</p>
+    <h2 class="section-title">A Look Inside MindfulTime</h2>
+    <p class="section-subtitle">Your dashboard, goals, focus sessions, and progress — swipe through.</p>
+  </div>
+  <div class="shots">
+    <img src="screenshots/home.png" loading="lazy" width="260" alt="MindfulTime home dashboard with today's screen time and active goals" />
+    <img src="screenshots/goals.png" loading="lazy" width="260" alt="Goals screen showing Mindful and Committed goals with progress" />
+    <img src="screenshots/apps.png" loading="lazy" width="260" alt="App usage breakdown by app and category" />
+    <img src="screenshots/focus.png" loading="lazy" width="260" alt="Focus mode with presets like Deep Work and Digital Detox" />
+    <img src="screenshots/profile.png" loading="lazy" width="260" alt="Profile with streaks, stats, and achievements" />
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="max-w">
+    <div class="centered">
+      <p class="section-label">What You Get</p>
+      <h2 class="section-title">Everything You Need to Use Your Phone Better</h2>
+      <p class="section-subtitle">Built around Apple's Screen Time framework — your data never leaves your device.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#eef2ff;">📊</div>
+        <h3>Usage Dashboard</h3>
+        <p>See a clear breakdown of your daily and weekly screen time, top apps, pickups, and notifications at a glance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#f0fdf4;">🎯</div>
+        <h3>App Time Goals</h3>
+        <p>Set daily limits for specific apps. Get warned when you're approaching your limit and notified when you exceed it.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#faf5ff;">🌙</div>
+        <h3>Focus Modes</h3>
+        <p>Activate built-in sessions like Deep Work, Study Time, or Digital Detox. Distracting apps are shielded for the duration.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#fff7ed;">🔔</div>
+        <h3>Smart Notifications</h3>
+        <p>Timely reminders that help without nagging — morning check-ins, goal warnings, evening reviews, and snooze support.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#fef2f2;">🏆</div>
+        <h3>Achievements</h3>
+        <p>Track your streaks, completed focus sessions, and milestones. Progress across Consistency, Focus, and Mindfulness categories.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#ecfdf5;">💨</div>
+        <h3>Breathing Exercise</h3>
+        <p>A built-in guided 4-2-4-2 breathing exercise to reset your focus whenever you need a moment of calm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY MINDFULTIME -->
+<section id="why">
+  <div class="max-w">
+    <div class="centered">
+      <p class="section-label">Why MindfulTime</p>
+      <h2 class="section-title">More Than a Screen Time Report</h2>
+      <p class="section-subtitle">iOS Screen Time tells you how much you used. MindfulTime helps you do something about it.</p>
+    </div>
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th class="col-feature"></th>
+            <th class="col-mt">MindfulTime</th>
+            <th class="col-ios">iOS Screen Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">What counts as “screen time”</td>
+            <td class="cell-mt">You choose the apps &amp; categories that matter — leave out calls &amp; texts</td>
+            <td class="cell-ios">One all-inclusive total for everything</td>
+          </tr>
+          <tr>
+            <td class="row-label">Weekday / weekend / evening schedules</td>
+            <td class="cell-mt">Built into every goal, in a couple of taps</td>
+            <td class="cell-ios">Possible, but takes extra steps</td>
+          </tr>
+          <tr>
+            <td class="row-label">As you approach a limit</td>
+            <td class="cell-mt">Smart, encouraging nudges throughout the day</td>
+            <td class="cell-ios">Mostly silent until a hard cutoff</td>
+          </tr>
+          <tr>
+            <td class="row-label">Goal modes</td>
+            <td class="cell-mt">Mindful (gentle accountability) or Committed (blocks apps)</td>
+            <td class="cell-ios">App limits only</td>
+          </tr>
+          <tr>
+            <td class="row-label">Home screen</td>
+            <td class="cell-mt">Live dashboard: goal progress, pickups, screen-free time, trends</td>
+            <td class="cell-ios">A static weekly report</td>
+          </tr>
+          <tr>
+            <td class="row-label">Staying motivated</td>
+            <td class="cell-mt">Daily streaks &amp; achievement badges</td>
+            <td class="cell-ios">None</td>
+          </tr>
+          <tr>
+            <td class="row-label">Privacy</td>
+            <td class="cell-mt">On-device, never collected or sold</td>
+            <td class="cell-ios">On-device</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="how-bg">
+  <div class="max-w centered">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title">Simple, Private, On-Device</h2>
+    <p class="section-subtitle">MindfulTime uses Apple's Family Controls framework — no account required, no data leaves your phone.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h3>Grant Screen Time Access</h3>
+          <p>On first launch, MindfulTime asks for Screen Time permission using Apple's Family Controls API. This is the only permission needed.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h3>Set Your Goals</h3>
+          <p>Choose which apps you want to limit and set a daily time budget. MindfulTime tracks your progress throughout the day.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h3>Activate Focus When You Need It</h3>
+          <p>Start a Focus Mode session to shield distracting apps using Managed Settings. No VPN, no MDM — it just works.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <h3>Review &amp; Improve</h3>
+          <p>Your home dashboard shows daily and weekly trends. Over time, you'll build habits that reduce mindless scrolling.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="max-w">
+    <div class="centered">
+      <p class="section-label">FAQ</p>
+      <h2 class="section-title">Questions, Answered</h2>
+      <p class="section-subtitle">The things prospective users ask us most.</p>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>How is MindfulTime different from iOS Screen Time?</summary>
+        <div class="faq-body">iOS Screen Time shows you how much you used; MindfulTime helps you change it. You set personalized goals around the apps that actually matter — not calls and texts — with flexible weekday, weekend, and evening schedules and smart nudges that keep you on track. Choose <strong>Mindful</strong> mode for gentle accountability or <strong>Committed</strong> mode to block apps when you mean business, and stay motivated with streaks and achievements along the way. (See the comparison above for a side-by-side.)</div>
+      </details>
+      <details class="faq-item">
+        <summary>Is my data private?</summary>
+        <div class="faq-body">Yes. Everything stays on your device. MindfulTime has no account, no servers, and no third-party analytics or tracking — your Screen Time data is never uploaded, shared, or sold. On iPhone it's built entirely on Apple's on-device frameworks; on Android it reads usage from Android's own on-device statistics.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Does it cost anything? Are there ads?</summary>
+        <div class="faq-body">No ads, no tracking, no subscriptions, and no in-app purchases.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Does MindfulTime block apps?</summary>
+        <div class="faq-body">Only if you want it to. Set a goal to <strong>Committed</strong> mode and the apps you choose are restricted once you hit your limit. You can also start a Focus Mode session — like Deep Work or Digital Detox — to shield distracting apps for its duration. On iPhone, blocking uses Apple's Managed Settings; on Android, an Accessibility service shows the block screen (no VPN or MDM on either). Prefer awareness over restriction? Use <strong>Mindful</strong> mode and nothing is blocked.</div>
+      </details>
+      <details class="faq-item">
+        <summary>What do I need to use it?</summary>
+        <div class="faq-body">On iPhone: iOS 16 or later, and Screen Time permission — granted on first launch via Apple's Family Controls. On Android: Android 8.0 or later, with Usage access and Accessibility turned on during setup — the app walks you through both. No account or sign-up required on either.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Does it replace iOS Screen Time?</summary>
+        <div class="faq-body">No — it complements it. MindfulTime is built on Apple's Screen Time framework and layers personalized goals, schedules, nudges, and motivation on top. You can keep using Apple's built-in limits alongside it.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<section id="support" style="background: var(--bg);">
+  <div class="privacy-content" style="text-align: center;">
+    <h2>Support</h2>
+    <p style="font-size: 17px; color: var(--muted); margin: 16px 0 28px;">Have a question, found a bug, or want to share feedback? We'd love to hear from you.</p>
+    <a href="mailto:mindfultime.feedback@gmail.com" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; font-weight: 600; font-size: 16px; padding: 14px 32px; border-radius: 100px; text-decoration: none; box-shadow: 0 8px 30px rgba(69,106,247,.35); transition: transform .2s, box-shadow .2s;">
+      <span>Contact Us</span>
+    </a>
+    <p style="margin-top: 16px; font-size: 14px; color: var(--muted);">mindfultime.feedback@gmail.com</p>
+  </div>
+</section>
+
+<!-- PRIVACY POLICY -->
+<section id="privacy">
+  <div class="privacy-content">
+    <h2>Privacy Policy</h2>
+    <p class="updated">Last updated: October 2026</p>
+
+    <p>MindfulTime ("the app", "we", "our") is committed to protecting your privacy. This policy explains what data the app accesses, how it is used, and how it is protected.</p>
+
+    <p>Sections 1–7 describe MindfulTime for iPhone. Section 8 describes MindfulTime for Android. The promise is the same on both: your data stays on your device.</p>
+
+    <h3>1. Data We Access</h3>
+    <p>MindfulTime requests access to Screen Time data via Apple's Family Controls framework. This includes:</p>
+    <ul>
+      <li>Daily and weekly app usage durations</li>
+      <li>App pickup counts and notification counts</li>
+      <li>App and category breakdowns provided by the DeviceActivity framework</li>
+    </ul>
+
+    <h3>2. How Data Is Used</h3>
+    <p>Screen Time data is used exclusively to:</p>
+    <ul>
+      <li>Display your personal usage statistics within the app</li>
+      <li>Track your progress toward self-defined screen time goals</li>
+      <li>Send you optional local notifications about your usage</li>
+      <li>Enable Focus Mode app shielding via Apple's Managed Settings framework</li>
+    </ul>
+
+    <h3>3. Data Storage</h3>
+    <p>All data is stored locally on your device using Apple's on-device APIs (UserDefaults, App Groups, and DeviceActivity). No usage data, personal information, or analytics are transmitted to any external server. MindfulTime has no backend, no user accounts, and no cloud storage.</p>
+
+    <h3>4. Data Sharing</h3>
+    <p>We do not share, sell, or transmit any data to third parties. Your Screen Time data is never sent outside your device.</p>
+
+    <h3>5. Third-Party Services</h3>
+    <p>MindfulTime does not use any third-party analytics, advertising SDKs, or tracking libraries. The app has no in-app purchases, ads, or subscriptions.</p>
+
+    <h3>6. Children's Privacy</h3>
+    <p>MindfulTime is intended for personal use by individuals aged 13 and older. The app does not knowingly collect data from children under 13.</p>
+
+    <h3>7. Your Control</h3>
+    <p>You can revoke Screen Time access at any time via <strong>Settings → Screen Time</strong> on your iPhone. You can also reset all app data from the Profile tab within the app, which clears all locally stored goals, focus modes, and preferences.</p>
+
+    <h3>8. MindfulTime for Android</h3>
+    <p>To show your screen time and enforce the limits you set, MindfulTime for Android uses these Android permissions, each only after you turn it on:</p>
+    <ul>
+      <li><strong>Usage access</strong> — reads how long each app was open, how often apps were opened, unlocks, and notification counts from Android's usage statistics.</li>
+      <li><strong>Accessibility service ("MindfulTime app blocking")</strong> — learns only the name of the app that is currently open, so the app can show its block screen when a Committed goal reaches its limit or a Focus session you started is running. It does not read what is on your screen, what you type, or your passwords, messages or notifications. This information is used on your phone the moment you switch apps and is never stored or sent off your device.</li>
+      <li><strong>Device administrator (optional, "uninstall protection")</strong> — uses no device policies. It only makes Android ask you to deactivate it before MindfulTime can be force-stopped or uninstalled, so app blocking isn't switched off by accident.</li>
+      <li><strong>Notifications</strong> — local reminders and limit alerts, created on your phone.</li>
+    </ul>
+    <p>Your goals, usage history, Focus settings and preferences are stored only on your phone. If you set a PIN, only a salted hash of it is stored. MindfulTime for Android has no servers, no accounts, no analytics, no ads and no tracking, and sends nothing off your device. <strong>Export My Data</strong> creates a file only when you ask, and you choose where to share it.</p>
+    <p>You can switch any permission off at any time in Android's <strong>Settings</strong> (Usage access, Accessibility, Device admin apps, Notifications). <strong>Reset All Data</strong> in the Profile tab deletes your goals and history, and uninstalling the app deletes everything it stored.</p>
+
+    <h3>9. Changes to This Policy</h3>
+    <p>If this privacy policy changes, the updated version will be posted on this page with a revised date. Continued use of the app after changes constitutes acceptance of the updated policy.</p>
+
+    <h3>10. Contact</h3>
+    <p>If you have any questions about this privacy policy, please contact us at:<br>
+    <a href="mailto:mindfultime.feedback@gmail.com" style="color: var(--primary);">mindfultime.feedback@gmail.com</a></p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="#screenshots">Screenshots</a>
+    <a href="#features">Features</a>
+    <a href="#why">Why MindfulTime</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#faq">FAQ</a>
+    <a href="#privacy">Privacy Policy</a>
+    <a href="#support">Support</a>
+  </div>
+  <p>© 2026 MindfulTime. Built with ♥ for a more intentional digital life.</p>
+  <p>MindfulTime is made by <a href="/">ArtificialHumanFactory</a>.</p>
+</footer>
+
+</body>
+</html>
